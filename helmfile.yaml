@@ -1,5 +1,6 @@
 environments:
   dev: {}
+releases: []
 ---
 releases:
   - name: postgres
@@ -19,7 +20,6 @@ releases:
           persistence:
             enabled: true
             size: 1Gi
-
   - name: backend
     namespace: learning-res-dev
     chart: ./charts/backend
@@ -29,8 +29,7 @@ releases:
       - ./secrets.yaml
     values:
       - image:
-          tag: sha-98493cd
-
+          tag: sha-2f6ae86
   - name: frontend
     namespace: learning-res-dev
     chart: ./charts/frontend
