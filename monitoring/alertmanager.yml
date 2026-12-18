@@ -1,0 +1,21 @@
+global:
+  # Point SMTP directly to our local Mailpit container on port 1025
+  smtp_smarthost: 'learningres-mailpit:1025'
+  smtp_from: 'alerts@learningres.local'
+  smtp_require_tls: false
+
+templates:
+  - '/etc/alertmanager/email.tmpl'
+
+route:
+  receiver: 'dev-email'
+  group_by: ['alertname', 'service']
+  group_wait: 10s
+  group_interval: 1m
+  repeat_interval: 1h
+
+receivers:
+  - name: 'dev-email'
+    email_configs:
+      - to: 'caleb.augustine@welldev.io'
+        send_resolved: true

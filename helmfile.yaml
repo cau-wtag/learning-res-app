@@ -2,19 +2,9 @@ environments:
   dev: {}
 ---
 releases:
-  - name: backend
-    namespace: learning-res-dev
-    chart: ./charts/backend
-    secrets:
-      - ./secrets.yaml
-    values:
-      - image:
-          tag: sha-98493cd
   - name: postgres
     namespace: learning-res-dev
     chart: oci://registry-1.docker.io/bitnamicharts/postgresql
-    needs:
-      - learning-res-dev/backend
     values:
       - fullnameOverride: postgres
         auth:
@@ -29,11 +19,23 @@ releases:
           persistence:
             enabled: true
             size: 1Gi
+
+  - name: backend
+    namespace: learning-res-dev
+    chart: ./charts/backend
+    needs:
+      - learning-res-dev/postgres
+    secrets:
+      - ./secrets.yaml
+    values:
+      - image:
+          tag: sha-98493cd
+
   - name: frontend
     namespace: learning-res-dev
     chart: ./charts/frontend
     needs:
-      - learning-res-dev/frontend
+      - learning-res-dev/backend
     values:
       - image:
           tag: sha-e78fe09

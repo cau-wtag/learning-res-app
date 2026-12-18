@@ -1,0 +1,33 @@
+{{ define "email.default.subject" }}[{{ .Status | toUpper }}] {{ .GroupLabels.alertname }} ({{ .GroupLabels.service }}){{ end }}
+
+{{ define "email.default.text" }}
+Status: {{ .Status | toUpper }}
+Service: {{ .GroupLabels.service }}
+{{ range .Alerts }}
+- Alert: {{ .Labels.alertname }}
+  Summary: {{ .Annotations.summary }}
+  Description: {{ .Annotations.description }}
+  Severity: {{ .Labels.severity }}
+  Instance: {{ .Labels.instance }}
+{{ end }}
+{{ end }}
+
+{{ define "email.default.html" }}
+<!DOCTYPE html>
+<html>
+<body style="font-family: Arial, sans-serif; color: #222; line-height: 1.5;">
+  <div style="padding: 12px 16px; border-radius: 6px; color: #fff; background-color: {{ if eq .Status "firing" }}#d93025{{ else }}#188038{{ end }};">
+    <h2 style="margin: 0;">{{ .Status | toUpper }}: {{ .GroupLabels.alertname }}</h2>
+  </div>
+  <p><strong>Service:</strong> {{ .GroupLabels.service }}</p>
+  {{ range .Alerts }}
+  <div style="border: 1px solid #ddd; border-radius: 6px; padding: 12px; margin-bottom: 12px;">
+    <p style="margin: 0 0 6px 0;"><strong>Summary:</strong> {{ .Annotations.summary }}</p>
+    <p style="margin: 0 0 6px 0;"><strong>Description:</strong> {{ .Annotations.description }}</p>
+    <p style="margin: 0 0 6px 0;"><strong>Severity:</strong> {{ .Labels.severity }}</p>
+    <p style="margin: 0 0 6px 0;"><strong>Instance:</strong> {{ .Labels.instance }}</p>
+  </div>
+  {{ end }}
+</body>
+</html>
+{{ end }}

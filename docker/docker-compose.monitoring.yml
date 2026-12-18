@@ -1,0 +1,58 @@
+services:
+  prometheus:
+    image: prom/prometheus:v3.2.1
+    container_name: learningres-prometheus
+    restart: unless-stopped
+    volumes:
+      - ../monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ../monitoring/alert-rules.yml:/etc/prometheus/alert-rules.yml:ro
+      - prometheus_data:/prometheus
+    ports:
+      - "9090:9090"
+    networks:
+      - learning_app_net
+
+  alertmanager:
+    image: prom/alertmanager:v0.28.1
+    container_name: learningres-alertmanager
+    restart: unless-stopped
+    volumes:
+      - ../monitoring/alertmanager.yml:/etc/alertmanager/alertmanager.yml:ro
+      - ../monitoring/email.tmpl:/etc/alertmanager/email.tmpl:ro
+    ports:
+      - "9093:9093"
+    networks:
+      - learning_app_net
+
+  mailpit:
+    image: axllent/mailpit:v1.22
+    container_name: learningres-mailpit
+    restart: unless-stopped
+    ports:
+      - "8025:8025"   # Web UI to view alert emails
+    networks:
+      - learning_app_net
+
+  grafana:
+    image: grafana/grafana:13.3
+    container_name: learningres-grafana
+    restart: unless-stopped
+    volumes:
+      - grafana_data:/var/lib/grafana
+    depends_on:
+      - prometheus
+    ports:
+      - "3100:3000"
+    networks:
+      - learning_app_net
+
+volumes:
+  prometheus_data:
+    name: prometheus_data_volume
+  grafana_data:
+    name: grafana_data_volume
+
+networks:
+  learning_app_net:
+    name: learning_app_net
+    external: true

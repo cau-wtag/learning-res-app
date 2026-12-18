@@ -1,0 +1,23 @@
+global:
+  scrape_interval: 15s      # Check backend metrics every 15 seconds
+  evaluation_interval: 15s  # Check alert rules every 15 seconds
+
+# Load our alert rules file
+rule_files:
+  - /etc/prometheus/alert-rules.yml
+
+# Point Prometheus to the Alertmanager container on learning_app_net
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets:
+            - 'learningres-alertmanager:9093'
+
+scrape_configs:
+  - job_name: 'spring-boot-backend'
+    metrics_path: '/actuator/prometheus'
+    static_configs:
+      # Uses the exact container_name from your backend compose file
+      - targets: ['learningres-backend:8080']
+        labels:
+          application: 'learningres-backend'
