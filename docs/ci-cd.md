@@ -15,7 +15,7 @@ flowchart LR
     B1 -->|main push only| B2[Multi-arch Docker Build<br/>& Push to Docker Hub]
     F1 -->|main push only| F2[Multi-arch Docker Build<br/>& Push to Docker Hub]
 
-    B2 --> HF[Update tag in helmfile.yaml<br/>with yq + [skip ci]]
+    B2 --> HF["Update tag in helmfile.yaml<br/>with yq + [skip ci]"]
     F2 --> HF
 ```
 
